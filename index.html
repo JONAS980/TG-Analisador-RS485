@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Analisador RS-485</title>
-<meta name="description" content="Apresentação do Trabalho de Graduação: analisador portátil de infraestrutura de rede Modbus RTU sobre RS-485. Fatec Tatuí, 2026.">
+<meta name="description" content="Trabalho de Graduação: analisador portátil de infraestrutura de rede Modbus RTU sobre RS-485. Resumo, resultados dos ensaios, texto completo e slides. Fatec Tatuí, 2026.">
 <style>
   :root {
     --bg: #f6f7f9;
@@ -105,6 +105,14 @@
   }
   .btn.sec { background: var(--chip); color: var(--ink); }
 
+  .menor { font-size: 14px; opacity: .75; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 16px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 14px; color: var(--muted); font-weight: 600; }
+  td:last-child, th:last-child { text-align: right; }
+  .capa-slides { display: block; margin: 14px 0; }
+  .capa-slides img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+
   footer { max-width: 860px; margin: 0 auto; padding: 8px 16px 40px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
@@ -115,176 +123,240 @@
     <p class="kicker">Trabalho de Graduação · Fatec Tatuí · 2026</p>
     <h1>Analisador de infraestrutura de rede Modbus RTU sobre RS-485</h1>
     <p><strong>Jonas Cristovão da Rocha</strong></p>
-    <p>Orientador: Prof. Edson Ferreira Portela</p>
+    <p>Orientador: Prof. Esp. Edson Ferreira Portela</p>
     <p>Tecnologia em Automação Industrial</p>
+    <p class="menor">Apresentado na Mostra de TG em 30 de novembro de 2026.</p>
     <div class="faixa"></div>
   </div>
 </header>
 
 <nav class="toc" aria-label="Seções">
   <div class="in">
-    <a href="#problema">Problema</a>
-    <a href="#objetivo">Objetivo</a>
+    <a href="#tema">Tema</a>
+    <a href="#trabalho">Trabalho</a>
     <a href="#sistema">Sistema</a>
     <a href="#metodo">Método</a>
     <a href="#resultados">Resultados</a>
-    <a href="#placa">Placa</a>
+    <a href="#placas">Placas</a>
     <a href="#conclusao">Conclusão</a>
+    <a href="#material">Material</a>
   </div>
 </nav>
 
 <main>
 
-<section class="slide" id="problema">
-  <div class="num">1 · O PROBLEMA</div>
-  <h2>Falhas intermitentes nascem no cabo</h2>
-  <p>Em redes Modbus RTU sobre RS-485, a maior parte das falhas intermitentes
-  vem da camada física: cabo esmagado na obra civil, resistor de terminação
-  ausente, derivação longa e ruído de acionamento de motores.</p>
-  <p>Em campo, o diagnóstico ainda é feito por inspeção visual do cabeamento.
-  As alternativas são conversores USB, que não enxergam a forma de onda, ou
-  osciloscópios industriais portáteis, de alto custo e que exigem mão de obra
-  especializada.</p>
+<section class="slide" id="tema">
+  <div class="num">1 · O TEMA</div>
+  <h2>Redes Modbus RTU sobre RS-485</h2>
+  <p>O trabalho trata de redes Modbus RTU sobre RS-485, que interligam
+  controladores, inversores e sistemas supervisórios na automação de
+  refrigeração industrial.</p>
+  <p>A rede é um par trançado que percorre a planta, com os dispositivos em
+  sequência e resistores de 120 Ω nas pontas. A comunicação depende desse
+  cabeamento: dano no cabo, terminação ou topologia incorreta e interferência
+  de motores afetam o sinal.</p>
 </section>
 
-<section class="slide" id="objetivo">
-  <div class="num">2 · OBJETIVO</div>
-  <h2>Um instrumento portátil e de baixo custo</h2>
-  <p>Desenvolver e avaliar experimentalmente um analisador que, em um só
-  equipamento:</p>
+<section class="slide" id="trabalho">
+  <div class="num">2 · O TRABALHO</div>
+  <h2>Um instrumento portátil para verificar essa rede</h2>
+  <p>O trabalho é o desenvolvimento e a avaliação experimental de um
+  instrumento com três funções:</p>
   <ul>
-    <li>certifique a integridade do sinal elétrico do barramento;</li>
-    <li>localize a falha no cabo por refletometria no domínio do tempo (TDR);</li>
-    <li>valide o tráfego Modbus;</li>
-    <li>tenha o resultado comparado com a inspeção tradicional.</li>
+    <li><strong>medir o sinal:</strong> forma de onda e níveis de tensão entre
+    as linhas A e B;</li>
+    <li><strong>localizar falha no cabo:</strong> distância até uma ponta
+    aberta ou um curto-circuito, por refletometria no domínio do tempo;</li>
+    <li><strong>conferir o tráfego:</strong> quadros Modbus gerados por um
+    módulo ligado na outra ponta da malha.</li>
   </ul>
-  <p class="muted">Hipótese: é possível reunir essas funções com custo inferior
-  a R$ 600,00 por unidade em produção em escala.</p>
+  <p>Hoje essas verificações são feitas com ferramentas separadas: o conversor
+  USB-RS-485 com <i lang="en">software</i> de leitura dos pacotes, o
+  localizador de falhas por refletometria e o osciloscópio portátil.</p>
+  <h3>Objetivo geral</h3>
+  <p>Desenvolver e avaliar experimentalmente um analisador híbrido de
+  infraestrutura para redes Modbus RTU sobre RS-485, comparando o tempo e o
+  resultado do diagnóstico com os do procedimento tradicional de inspeção, no
+  contexto das equipes de manutenção de campo em refrigeração industrial.</p>
 </section>
 
 <section class="slide" id="sistema">
   <div class="num">3 · COMO FUNCIONA</div>
-  <h2>Mestre, escravo e aplicativo</h2>
+  <h2>Dois módulos nas pontas da malha e um aplicativo</h2>
   <figure>
-    <img src="img/arquitetura.jpg" alt="Diagrama: aplicativo Android ligado por Wi-Fi ao mestre (ESP32-P4, AD9226, AD8130 e injetor de pulso); mestre e escravo (ESP32-WROOM-32U com MAX485) ligados pelo cabo RS-485 e por rádio LoRa de 428 MHz." width="1600" height="639" loading="lazy">
+    <img src="img/arquitetura.jpg" alt="Diagrama: aplicativo Android ligado por Wi-Fi ao módulo analisador (ESP32-P4, receptor e conversor A/D, injetor de pulso); módulo analisador e módulo injetor (ESP32-WROOM-32U e transceptor RS-485) ligados pelo cabo RS-485 sob ensaio e por rádio LoRa." width="1600" height="860" loading="lazy">
     <figcaption>Arquitetura geral do sistema.</figcaption>
   </figure>
-  <h3>Mestre (analisador)</h3>
-  <p>ESP32-P4 lendo o conversor AD9226 de 12 bits a até 40 milhões de amostras
-  por segundo, por entrada paralela com acesso direto à memória. Janela de
-  16.384 amostras e taxa ajustável de 100 kHz a 40 MHz. Um injetor aplica um
-  degrau ao cabo para a refletometria.</p>
-  <h3>Escravo (injetor)</h3>
-  <p>ESP32-WROOM-32U gerando tráfego Modbus configurável pelo transceptor
-  MAX485, na outra ponta do cabo.</p>
+  <h3>Módulo analisador</h3>
+  <p>O receptor diferencial AD8130 lê as linhas A e B, e o conversor AD9226,
+  de 12 bits, amostra o sinal a até 40 milhões de amostras por segundo (uma
+  amostra a cada 25 ns). O ESP32-P4 recebe as amostras por entrada paralela,
+  direto na memória, e as envia por Wi-Fi ao aplicativo.</p>
+  <h3>Refletometria</h3>
+  <p>Um pulso de 2,4 µs é aplicado ao cabo. A distância até a falha vem do
+  tempo entre o pulso e o eco: d = (v × t) / 2, com v = 0,66 c. Em ponta
+  aberta o nível sobe no eco, em curto-circuito ele cai, e com a terminação
+  de 120 Ω ele não muda. Cada medida de distância é a média de 8 disparos.</p>
+  <h3>Módulo injetor</h3>
+  <p>Um ESP32-WROOM-32U monta o quadro Modbus e o transmite na malha por um
+  transceptor MAX485, com a velocidade e a mensagem escolhidas no
+  aplicativo, em seis velocidades de 4.800 a 115.200 bps.</p>
   <h3>Rádio e aplicativo</h3>
-  <p>As duas pontas se coordenam por rádio LoRa em 428 MHz, sem depender da
-  rede da planta. O operador comanda tudo por um aplicativo Android ligado ao
-  mestre por Wi-Fi.</p>
+  <p>Os dois módulos trocam a configuração do ensaio por rádio LoRa, na faixa
+  de 433 MHz, fora do cabo ensaiado. Cada comando é confirmado e, sem
+  resposta, repetido até três vezes. O disparo da captura é interno ao
+  analisador, porque a latência do rádio varia. O operador usa um aplicativo
+  Android ligado ao analisador por Wi-Fi.</p>
+  <figure class="app-img">
+    <img src="img/app.jpg" alt="Tela inicial do aplicativo Android do analisador." width="540" height="1096" loading="lazy">
+    <figcaption>Tela inicial do aplicativo.</figcaption>
+  </figure>
 </section>
 
 <section class="slide" id="metodo">
   <div class="num">4 · MÉTODO</div>
-  <h2>Cinco iterações de protótipo</h2>
-  <p>Pesquisa de desenvolvimento experimental. Cada protótipo foi encerrado por
-  um conjunto de ensaios, e o resultado definiu o que mudar na versão
-  seguinte.</p>
+  <h2>Iterações de protótipo</h2>
+  <p>Pesquisa de desenvolvimento experimental. Cada protótipo terminou em
+  ensaio, e o resultado definiu a versão seguinte.</p>
   <ul class="linha">
-    <li><b>1.0 · Cadeia digital</b>firmware, servidor WebSocket e aplicativo
-    testados com amostras sintéticas, antes de o conversor chegar.</li>
-    <li><b>1.1 · Tentativa com o ESP32-S3</b>o S3 é mais barato e tem Wi-Fi
-    próprio, sem o coprocessador que o P4 exige. Como ele não tem entrada
-    paralela dedicada, os 12 bits do conversor foram ligados à interface de
-    câmera. Em cinco configurações ensaiadas, nenhum dado foi capturado: o
-    driver do fabricante só aceita barramento de 8 bits. O projeto voltou ao
-    ESP32-P4, cuja entrada paralela é feita para essa função.</li>
-    <li><b>1.2 · Conversor físico</b>primeira captura com o conversor ligado e
-    calibração da escala em 5,0 mV por código. Nessa fase as duas pontas
-    conversavam por Wi-Fi: funcionou em bancada, mas em campo exigiria rede
-    Wi-Fi da fábrica nas duas extremidades do cabo, o que levou ao rádio
-    LoRa.</li>
-    <li><b>1.3 · Rádio LoRa</b>sincronismo por rádio dedicado, ensaiado em
-    bancada e em ambiente industrial.</li>
-    <li class="atual"><b>1.4 · Configuração atual</b>janela de 16.384 amostras,
-    taxa ajustável e aplicativo com seis telas; ensaios de refletometria em
-    andamento.</li>
+    <li><b>1.0 · Aquisição sem o conversor</b>firmware, servidor WebSocket e
+    aplicativo testados com amostras sintéticas.</li>
+    <li><b>1.1 · Captura por periférico de câmera</b>tentativa com o ESP32-S3,
+    que não tem entrada paralela dedicada. Não funcionou, e o projeto voltou
+    ao ESP32-P4.</li>
+    <li><b>1.2 · Cadeia com o conversor AD9226</b>primeira captura com o
+    conversor ligado.</li>
+    <li><b>1.3 · Sincronismo por rádio</b>enlace LoRa entre os dois módulos,
+    ensaiado em bancada e em ambiente industrial.</li>
+    <li class="atual"><b>1.4 · Configuração ensaiada</b>receptor AD8130 e
+    injetor de pulso em uma montagem em placa perfurada, com os ensaios
+    descritos a seguir.</li>
+    <li><b>2.0 · Placa única</b>projetada, não fabricada.</li>
   </ul>
+  <figure>
+    <img src="img/montagem_demo.jpg" alt="Fotos da montagem em placa perfurada com o receptor AD8130 e o injetor de pulso 74HC126." width="1600" height="1200" loading="lazy">
+    <figcaption>Montagem em placa perfurada usada nos ensaios, alimentada por
+    duas baterias de 9 V. Ganho medido do receptor: 0,99.</figcaption>
+  </figure>
 </section>
 
 <section class="slide" id="resultados">
   <div class="num">5 · RESULTADOS</div>
-  <h2>O que já foi medido</h2>
+  <h2>O que foi medido</h2>
+
+  <h3>Escala de tensão, conferida com multímetro</h3>
+  <table>
+    <thead><tr><th>Tensão aplicada entre A e B</th><th>Leitura no aplicativo</th></tr></thead>
+    <tbody>
+      <tr><td>Linhas sem sinal</td><td>0,00 V</td></tr>
+      <tr><td>1,59 V</td><td>1,61 V</td></tr>
+      <tr><td>3,20 V</td><td>3,26 V</td></tr>
+      <tr><td>5,059 V</td><td>4,88 V a 4,91 V</td></tr>
+      <tr><td>Uma pilha invertida</td><td>−1,53 V</td></tr>
+    </tbody>
+  </table>
+  <p>O erro ficou em até 3 % entre 0 V e 5 V, nas duas polaridades.</p>
+  <figure>
+    <img src="img/telas_calibracao.jpg" alt="Telas do aplicativo durante a conferência da escala de tensão com pilhas." width="1600" height="817" loading="lazy">
+    <figcaption>Telas do aplicativo na conferência da escala.</figcaption>
+  </figure>
+
+  <h3>Tráfego Modbus</h3>
   <div class="numeros">
-    <div class="num-box"><b>0</b><span>quadros corrompidos no rádio</span></div>
-    <div class="num-box"><b>180</b><span>quadros recebidos em 763 s</span></div>
-    <div class="num-box"><b>3,00 s</b><span>período dos PINGs, desvio de 36 ms</span></div>
-    <div class="num-box"><b>R$ 376,32</b><span>materiais por unidade, lote de 50</span></div>
+    <div class="num-box"><b>9.600 bps</b><span>tráfego do injetor, configurado pelo rádio</span></div>
+    <div class="num-box"><b>+1,50 V a −1,36 V</b><span>níveis medidos entre A e B</span></div>
+    <div class="num-box"><b>92 %</b><span>de abertura do diagrama de olho</span></div>
+  </div>
+  <figure>
+    <img src="img/telas_modbus_olho.jpg" alt="Telas do aplicativo com a captura do tráfego Modbus a 9.600 bps e o diagrama de olho." width="1600" height="1094" loading="lazy">
+    <figcaption>Captura do tráfego Modbus e diagrama de olho.</figcaption>
+  </figure>
+
+  <h3>Teste de reflexão</h3>
+  <p>O instrumento distinguiu as três condições da ponta do cabo: indicou
+  ABERTO com a ponta aberta, CURTO com a ponta em curto-circuito e Cabo OK
+  com a terminação de 120 Ω.</p>
+  <figure>
+    <img src="img/telas_tdr_condicoes.jpg" alt="Telas do aplicativo no teste de reflexão com ponta aberta, curto-circuito e terminação de 120 ohms." width="1600" height="1094" loading="lazy">
+    <figcaption>Teste de reflexão nas três condições do cabo.</figcaption>
+  </figure>
+  <div class="numeros">
+    <div class="num-box"><b>18,5 m</b><span>comprimento do cabo, medido com trena</span></div>
+    <div class="num-box"><b>16,2 m</b><span>indicação do instrumento, média de 8 disparos</span></div>
+    <div class="num-box"><b>2,3 m</b><span>de erro</span></div>
+  </div>
+  <p>Em disparo único, a indicação variou de 17,3 m a 22,3 m. A 40 milhões de
+  amostras por segundo, uma amostra corresponde a cerca de 2,5 m de cabo. Com
+  o cabo encurtado em etapas, de ponta aberta, as distâncias indicadas foram
+  11,0 m, 7,4 m e 5,6 m.</p>
+  <figure>
+    <img src="img/telas_tdr_comprimentos.jpg" alt="Telas do aplicativo com a distância indicada para o cabo inteiro e encurtado em etapas." width="1600" height="876" loading="lazy">
+    <figcaption>Distância indicada com o cabo inteiro e encurtado.</figcaption>
+  </figure>
+
+  <h3>Rádio em ambiente industrial</h3>
+  <div class="numeros">
+    <div class="num-box"><b>763 s</b><span>de ensaio em campo</span></div>
+    <div class="num-box"><b>0</b><span>quadros corrompidos, em 180 recebidos</span></div>
+    <div class="num-box"><b>34,7 %</b><span>do tempo em zonas de sombra</span></div>
   </div>
   <figure>
     <img src="img/ensaio_campo.jpg" alt="Gráfico do ensaio de campo: faixa de cobertura com seis zonas de sombra (9, 219, 6, 6, 13 e 12 s) e, abaixo, intervalo entre PINGs concentrado em torno de 3,0 s." width="1600" height="662" loading="lazy">
     <figcaption>Ensaio de campo do enlace de rádio: cobertura e intervalo de chegada dos PINGs.</figcaption>
   </figure>
-  <p>No ambiente industrial, o rádio teve cobertura em 65,3 % do tempo, com
-  seis zonas de sombra, a maior de 218,8 s. Dentro da cobertura, todos os
-  quadros chegaram íntegros, e a recuperação depois de cada sombra foi
-  automática.</p>
-  <div class="dois">
-    <figure class="app-img">
-      <img src="img/app.jpg" alt="Tela inicial do aplicativo Android do analisador." width="540" height="1096" loading="lazy">
-      <figcaption>Tela inicial do aplicativo.</figcaption>
-    </figure>
-    <div>
-      <h3>Cadeia de aquisição <span class="status ok">validada</span></h3>
-      <p>Do cabo à tela do aplicativo, com resolução temporal de 25 ns a 40
-      milhões de amostras por segundo.</p>
-      <h3>Refletometria <span class="status aberto">em ensaio</span></h3>
-      <p>Esperado: resolução espacial de 2,5 m, erro de localização inferior a
-      2,5 m e coeficiente de reflexão próximo de +1 em linha aberta e de −1 em
-      curto-circuito.</p>
-    </div>
-  </div>
+  <p>Dentro da cobertura, todos os quadros chegaram íntegros. A maior zona de
+  sombra durou 219 s.</p>
 </section>
 
-<section class="slide" id="placa">
-  <div class="num">6 · PLACA DE CONDICIONAMENTO</div>
-  <h2>Rev 1.1: entrada e injetor TDR na mesma placa</h2>
+<section class="slide" id="placas">
+  <div class="num">6 · PLACAS</div>
+  <h2>O que foi montado e o que foi projetado</h2>
+  <h3>Placa de condicionamento de sinal <span class="status aberto">projetada, não fabricada</span></h3>
   <figure>
-    <img src="img/placa_rev11.jpg" alt="Layout da placa de circuito impresso Rev 1.1 no EasyEDA, com o AD8130 ao centro, o conversor de alimentação embaixo e o conector do barramento à direita." width="1100" height="1044" loading="lazy">
-    <figcaption>Layout da placa Rev 1.1 (EasyEDA Pro), 60,8 × 58,0 mm.</figcaption>
+    <img src="img/placa_rev11_3d.jpg" alt="Vista 3D da placa de condicionamento de sinal com o AD8130." width="1235" height="837" loading="lazy">
+    <figcaption>Placa de condicionamento: elevador de tensão, gerador do pulso
+    de reflexão, proteções e o AD8130.</figcaption>
   </figure>
-  <p>A placa recebe o par A/B do barramento e entrega o sinal ao conversor.
-  A revisão 1.1 trouxe:</p>
-  <ul>
-    <li>injetor de pulso por <strong>buffer tri-state</strong> (SN74LVC2G126),
-    que fica em alta impedância em repouso e não interfere na captura Modbus;</li>
-    <li>proteção de surto por um <strong>SM712</strong>, de menor capacitância,
-    no lugar de três SMAJ12CA, para não arredondar o degrau do TDR;</li>
-    <li>resistor de terminação de 120 Ω ligado direto em A e B;</li>
-    <li>pino de habilitação do AD8130 corrigido para +12 V;</li>
-    <li>regulador de 3,3 V próprio para o injetor.</li>
-  </ul>
+  <h3>Montagem usada na apresentação <span class="status ok">montada e ensaiada</span></h3>
+  <figure>
+    <img src="img/placa_demo_3d.jpg" alt="Vista 3D da placa simplificada com o AD8130 e o 74HC126, de componentes de furo passante." width="1201" height="675" loading="lazy">
+    <figcaption>Versão simplificada, com o gerador do pulso e o AD8130. A
+    alimentação simétrica vem de duas baterias de 9 V em série, com o ponto
+    central como referência.</figcaption>
+  </figure>
+  <h3>Placa única <span class="status aberto">projetada, não fabricada</span></h3>
+  <figure>
+    <img src="img/placa_v2_3d.jpg" alt="Vista 3D da placa única do analisador." width="1600" height="698" loading="lazy">
+    <figcaption>Placa única de 110 mm por 70 mm: reúne o processador, o
+    conversor e o rádio, alimentada por bateria 18650.</figcaption>
+  </figure>
 </section>
 
 <section class="slide" id="conclusao">
-  <div class="num">7 · CONCLUSÃO</div>
-  <h2>A arquitetura se sustenta</h2>
-  <p>O enlace de rádio não registrou nenhum quadro corrompido porque três
-  proteções independentes se somam: a correção de erro da modulação, o filtro
-  de endereço feito pelo próprio módulo e a verificação cíclica na aplicação.</p>
-  <p>O custo de materiais em escala, de R$ 376,32, fica abaixo do limite de
-  R$ 600,00 da hipótese. A comparação é com o preço de venda de produtos
-  acabados, então o que vale é a ordem de grandeza.</p>
-  <h3>Aplicações</h3>
+  <div class="num">7 · CONSIDERAÇÕES FINAIS</div>
+  <h2>Resultados, limites e continuidade</h2>
+  <h3>O que foi demonstrado</h3>
   <ul>
-    <li>Certificação da malha RS-485 na entrega de obra e no comissionamento,
-    com registro do ensaio no lugar de laudo por inspeção.</li>
-    <li>Localização de falha no cabo a partir de um único ponto de acesso.</li>
-    <li>Ensaio de malhas com as pontas distantes, sem prender o operador a um
-    painel.</li>
+    <li>Medida do sinal nas duas polaridades, com erro de até 3 %.</li>
+    <li>Ponta aberta de um cabo de 18,5 m indicada com erro de 2,3 m.</li>
+    <li>Rádio em campo sem quadro corrompido.</li>
   </ul>
-  <h3>Próximos passos</h3>
-  <p>Montar a placa Rev 1.1, concluir os ensaios de refletometria, integrar o
-  instrumento em placa única e isolar galvanicamente a entrada.</p>
+  <h3>Limitações</h3>
+  <ul>
+    <li>Um cabo, em bancada, com montagem provisória.</li>
+    <li>Curto-circuito e modo automático a repetir em condição documentada.</li>
+    <li>Zonas de sombra do rádio em 34,7 % do tempo.</li>
+  </ul>
+  <h3>Hipótese do trabalho</h3>
+  <p>O sincronismo por rádio entre as extremidades da malha foi comprovado em
+  campo. A redução do tempo de diagnóstico não foi avaliada, porque o ensaio
+  comparativo com o procedimento tradicional não foi executado.</p>
+  <h3>Continuidade</h3>
+  <ul>
+    <li>Repetir os ensaios com a placa de condicionamento.</li>
+    <li>Executar o ensaio comparativo com o procedimento tradicional.</li>
+    <li>Fabricar e ensaiar a placa única.</li>
+  </ul>
 </section>
 
 <!--
@@ -301,12 +373,17 @@
 </section>
 -->
 
-<section class="slide" id="mais">
-  <h2>Quer ler o trabalho completo?</h2>
+<section class="slide" id="material">
+  <div class="num">MATERIAL</div>
+  <h2>Trabalho completo e slides</h2>
   <p>O texto do Trabalho de Graduação, com o método e os ensaios detalhados,
-  está disponível em PDF.</p>
+  e os slides da apresentação na Mostra de TG estão disponíveis em PDF.</p>
+  <a class="capa-slides" href="Apresentacao_Mostra_TG.pdf">
+    <img src="img/capa_slides.jpg" alt="Primeiro slide da apresentação da Mostra de TG." width="1280" height="720" loading="lazy">
+  </a>
   <div class="botoes">
     <a class="btn" href="Analisador_RS485_TG.pdf">Abrir o trabalho (PDF)</a>
+    <a class="btn" href="Apresentacao_Mostra_TG.pdf">Abrir os slides (PDF)</a>
     <a class="btn sec" href="https://www.linkedin.com/in/jonas-rocha-44214b9a/">Falar com o autor</a>
   </div>
 </section>
